@@ -60,7 +60,7 @@ def alerts(items):
         newest, seen = items[0], {a["item_id"] for a in found}
         # shortcut: 같은 분류면 비슷하다고 본다, 임베딩 검색이 생기면 교체
         found += [
-            {"item_id": i["id"], "reason": f"방금 저장한 ‘{newest['title']}’와 비슷해요"}
+            {"item_id": i["id"], "reason": f"방금 저장한 것과 비슷해요: {newest['title']}"}
             for i in items[1:]
             if i["category"] == newest["category"] and i["id"] not in seen
             and (i["days_left"] is None or i["days_left"] >= 0)
