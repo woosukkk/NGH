@@ -10,6 +10,8 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS items (
     id INTEGER PRIMARY KEY, post_url TEXT, title TEXT NOT NULL, summary TEXT NOT NULL,
     category TEXT NOT NULL, deadline TEXT, place TEXT, keywords TEXT NOT NULL, links TEXT NOT NULL, is_ad INTEGER NOT NULL,
     created_at TEXT NOT NULL)"""
+MESSAGES = """CREATE TABLE IF NOT EXISTS messages (
+    mid TEXT PRIMARY KEY, sender_id TEXT, post_url TEXT, caption TEXT, done INTEGER NOT NULL DEFAULT 0)"""
 
 
 def today():
@@ -20,7 +22,29 @@ def connect():
     con = sqlite3.connect(os.environ.get("DB_PATH", "data.db"))
     con.row_factory = sqlite3.Row
     con.execute(SCHEMA)
+    con.execute(MESSAGES)
     return con
+
+
+def add_message(message):
+    """받은 DM을 분석 대기로 저장한다. Meta가 같은 DM을 다시 보내면 무시한다."""
+    with closing(connect()) as con, con:
+        con.execute("INSERT OR IGNORE INTO messages (mid, sender_id, post_url, caption)"
+                    " VALUES (:mid, :sender_id, :post_url, :caption)", message)
+
+
+def pending_messages():
+    """아직 분석하지 않은 DM."""
+    with closing(connect()) as con:
+        return [dict(r) for r in con.execute(
+            "SELECT mid, sender_id, post_url, caption FROM messages WHERE done = 0 ORDER BY rowid")]
+
+
+def finish_message(mid):
+    """분석이 끝난 DM의 원문을 지운다. 재전송을 걸러야 해서 mid는 남긴다."""
+    with closing(connect()) as con, con:
+        con.execute("UPDATE messages SET done = 1, sender_id = NULL, post_url = NULL, caption = NULL WHERE mid = ?",
+                    (mid,))
 
 
 def add_item(item):

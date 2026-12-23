@@ -114,13 +114,29 @@ http://localhost:8000 을 엽니다. 테스트는 `.venv\Scripts\python -m unitt
 
 `data.db`가 이전 버전이라 오류가 나면 파일을 지우고 `seed.py`를 다시 실행합니다.
 
+### 인스타 웹훅 연결
+
+`.env.example`을 `.env`로 복사해 `APP_SECRET`과 `VERIFY_TOKEN`을 채운 뒤, 터미널 두 개에서 실행합니다.
+
+```powershell
+.venv\Scripts\python -m uvicorn webhook:app --port 3000 --env-file .env
+```
+
+```powershell
+cloudflared tunnel --url http://localhost:3000
+```
+
+Meta 앱의 웹훅 설정에 `https://<터널 주소>/webhook`과 `VERIFY_TOKEN`을 넣고 `messages`를 구독합니다. 터널 주소는 켤 때마다 바뀝니다.
+
+앱 화면(8000)에는 로그인이 없으니 터널로 열지 않습니다. 웹훅(3000)만 엽니다.
+
 ## 현재 구현 범위
 
-- 동작: 앱 화면, SQLite 저장, 마감이 오늘·내일인 자료 표시
+- 동작: 웹훅 수신(토큰·서명 확인, 중복 제거, 로컬 요청으로만 확인), 앱 화면, SQLite 저장, 마감이 오늘·내일인 자료 표시
 - 예시 데이터: `seed.py`가 넣는 자료는 화면 확인용으로 지어낸 것
 - 임시: "비슷한 자료"는 분류가 같은지만 비교 (임베딩 검색으로 교체 예정)
 - 임시: 검색은 글자가 들어 있는지만 확인
-- 아직 없음: 웹훅, AI 분석, 대화로 물어보기, 관심사 프로필, 노션, 메일, 링크 검사, 로그인
+- 아직 없음: 실제 Meta 앱 연결, AI 분석, 대화로 물어보기, 관심사 프로필, 노션, 메일, 링크 검사, 로그인
 
 ## 데모
 
