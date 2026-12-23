@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>저장한 릴스</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section aria-labelledby="now-title">
+    <h1 id="now-title">지금 볼 것</h1>
+    <div id="alerts"></div>
+  </section>
+  <section aria-labelledby="all-title">
+    <h2 id="all-title">저장한 자료</h2>
+    <div id="tools" hidden>
+      <input id="search" type="search" placeholder="제목이나 내용으로 찾기" aria-label="저장한 자료 찾기">
+      <div id="categories" role="group" aria-label="분류"></div>
+    </div>
+    <div id="items" aria-live="polite"><p class="note">불러오는 중</p></div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

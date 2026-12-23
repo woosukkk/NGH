@@ -1,0 +1,110 @@
+const $ = (id) => document.getElementById(id);
+let items = [];
+let category = '전체';
+
+// 캡션에서 온 글자는 믿을 수 없어서 textContent로만 넣는다.
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function link(url, label) {
+  let parsed;
+  try { parsed = new URL(url); } catch { return null; }
+  if (!['http:', 'https:'].includes(parsed.protocol)) return null;
+  const a = el('a', '', label ?? parsed.hostname);
+  a.href = parsed.href;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  return a;
+}
+
+function dayLabel(days) {
+  if (days === null) return null;
+  const text = days < 0 ? '마감 지남' : days === 0 ? '오늘 마감' : days === 1 ? '내일 마감' : `${days}일 남음`;
+  return el('span', `day${days < 0 ? ' past' : days <= 1 ? ' urgent' : ''}`, text);
+}
+
+function itemRow(item) {
+  const row = el('details');
+  row.id = `item-${item.id}`;
+  const head = el('summary');
+  const text = el('div');
+  text.append(el('p', 'title', item.title), el('p', 'meta', item.category + (item.is_ad ? ', 광고 의심' : '')));
+  head.append(text);
+  const day = dayLabel(item.days_left);
+  if (day) head.append(day);
+  const body = el('div', 'body');
+  body.append(el('p', '', item.summary));
+  for (const a of [item.post_url && link(item.post_url, '원본 게시물'), ...item.links.map((u) => link(u))]) {
+    if (a) body.append(a);
+  }
+  row.append(head, body);
+  return row;
+}
+
+function renderItems() {
+  const word = $('search').value.trim().toLowerCase();
+  const shown = items.filter((i) => (category === '전체' || i.category === category)
+    && `${i.title} ${i.summary}`.toLowerCase().includes(word));
+  $('items').replaceChildren(...(shown.length ? shown.map(itemRow)
+    : [el('p', 'note', items.length ? '찾는 자료가 없어요.' : '아직 저장한 자료가 없어요. 인스타에서 릴스를 서비스 계정에 공유해 보세요.')]));
+}
+
+function renderCategories() {
+  $('categories').replaceChildren(...['전체', ...new Set(items.map((i) => i.category))].map((name) => {
+    const button = el('button', '', name);
+    button.setAttribute('aria-pressed', name === category);
+    button.onclick = () => {
+      category = name;
+      for (const b of $('categories').children) b.setAttribute('aria-pressed', b === button);
+      renderItems();
+    };
+    return button;
+  }));
+}
+
+function openItem(id) {
+  $('search').value = '';
+  category = '전체';
+  renderCategories();
+  renderItems();
+  const row = $(`item-${id}`);
+  row.open = true;
+  row.scrollIntoView({ block: 'center' });
+  row.querySelector('summary').focus({ preventScroll: true });
+}
+
+function renderAlerts(alerts) {
+  $('alerts').replaceChildren(...(alerts.length ? alerts.map(({ item_id, reason }) => {
+    const item = items.find((i) => i.id === item_id);
+    const button = el('button', `alert${[0, 1].includes(item.days_left) ? ' urgent' : ''}`);
+    button.append(el('strong', '', item.title), el('span', '', reason));
+    button.onclick = () => openItem(item_id);
+    return button;
+  }) : [el('p', 'note', '지금 챙길 것은 없어요.')]));
+}
+
+async function load() {
+  try {
+    const response = await fetch('/api/items');
+    if (!response.ok) throw new Error(response.status);
+    const data = await response.json();
+    items = data.items;
+    renderAlerts(data.alerts);
+    renderCategories();
+    renderItems();
+    $('tools').hidden = !items.length;
+  } catch (error) {
+    console.error(error);
+    const retry = el('button', 'retry', '다시 불러오기');
+    retry.onclick = load;
+    $('alerts').replaceChildren();
+    $('items').replaceChildren(el('p', 'note', '자료를 불러오지 못했어요. 서버가 켜져 있는지 확인해 주세요.'), retry);
+  }
+}
+
+$('search').oninput = renderItems;
+load();

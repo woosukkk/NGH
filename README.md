@@ -23,8 +23,11 @@
 - 새로 저장할 때: 전에 저장한 비슷한 자료를 함께 보냄
 - 마감 전날: 마감이 내일인 자료를 메일로 다시 보냄
 
+앱 화면의 "지금 볼 것"에도 같은 내용을 이유와 함께 보여 줍니다.
+
 ## 주요 기능
 
+- 앱 화면에서 지금 볼 것 확인, 저장한 자료 찾기
 - DM 공유만으로 저장
 - 요약, 카테고리 분류, 마감일 추출
 - 노션 데이터베이스 정리, 메일 발송
@@ -62,6 +65,7 @@
 | AI | LLM API, 임베딩 API | 요약, 분류, 마감일, 추천 |
 | 저장·검색 | SQLite | 자료, 임베딩, 처리 상태 |
 | 정리·전달 | Notion API, 메일 발송 | 노션 정리, 메일 알림 |
+| 앱 화면 | HTML, CSS, JavaScript | 지금 볼 것, 저장한 자료 |
 | 링크 검사 | Google Safe Browsing | 위험 URL 확인 |
 
 ## 역할
@@ -75,7 +79,23 @@
 
 ## 실행 방법
 
-준비 중
+Python 3.11 이상이 필요합니다. (윈도우 PowerShell 기준)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python seed.py
+.venv\Scripts\python -m uvicorn main:app --reload
+```
+
+http://localhost:8000 을 엽니다. 테스트는 `.venv\Scripts\python -m unittest`로 실행합니다.
+
+## 현재 구현 범위
+
+- 동작: 앱 화면, SQLite 저장, 마감이 오늘·내일인 자료 표시
+- 예시 데이터: `seed.py`가 넣는 자료는 화면 확인용으로 지어낸 것
+- 임시: "비슷한 자료"는 분류가 같은지만 비교 (임베딩 검색으로 교체 예정)
+- 아직 없음: 웹훅, AI 분석, 노션, 메일, 링크 검사, 로그인
 
 ## 데모
 
