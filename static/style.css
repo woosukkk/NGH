@@ -50,6 +50,13 @@ summary > div { flex: 1; min-width: 0; }
 .body { padding: 0 16px 16px; }
 .body a { display: inline-block; padding: 10px 0; margin-right: 16px; color: var(--accent); }
 .retry { min-height: 44px; margin-top: 12px; padding: 0 16px; font: inherit; }
+.delete {
+  display: block; min-height: 44px; margin-top: 12px; padding: 0 16px; font: inherit;
+  color: var(--urgent); background: var(--card); border: 1px solid var(--urgent); border-radius: 8px; cursor: pointer;
+}
+.delete:disabled { opacity: .6; cursor: wait; }
+.delete-error { color: var(--urgent); }
+.delete-error:not(:empty), #status:not(:empty) { margin-bottom: 12px; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 #ask-form { display: flex; gap: 8px; }

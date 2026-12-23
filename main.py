@@ -38,4 +38,11 @@ def post_ask(body: Question):
         raise HTTPException(502, str(error))
 
 
+@app.delete("/api/items/{item_id}")
+def delete_item(item_id: int):
+    if not db.delete_item(item_id):
+        raise HTTPException(404, detail="이미 삭제되었거나 없는 자료예요.")
+    return get_items()
+
+
 app.frontend("/", directory="static")
