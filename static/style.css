@@ -51,3 +51,25 @@ summary > div { flex: 1; min-width: 0; }
 .body a { display: inline-block; padding: 10px 0; margin-right: 16px; color: var(--accent); }
 .retry { min-height: 44px; margin-top: 12px; padding: 0 16px; font: inherit; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+#ask-form { display: flex; gap: 8px; }
+#question {
+  flex: 1; min-width: 0; height: 48px; padding: 0 16px; font: inherit; color: inherit;
+  background: var(--card); border: 1px solid #7c8a83; border-radius: 12px;
+}
+#ask-button {
+  min-height: 48px; padding: 0 20px; font: inherit; font-weight: 600; color: #fff; cursor: pointer;
+  background: var(--accent); border: 0; border-radius: 12px;
+}
+#ask-button:disabled { opacity: .6; cursor: wait; }
+#answer { margin-top: 16px; }
+.answer-text { margin-bottom: 12px; }
+.error { color: var(--urgent); }
+.pick {
+  display: block; width: 100%; padding: 16px; border: 1px solid var(--line); border-radius: 12px; text-align: left;
+  font: inherit; color: inherit; background: var(--card); cursor: pointer;
+}
+.pick + .pick { margin-top: 8px; }
+.pick strong { display: block; }
+.pick span { color: var(--muted); font-size: 15px; }
+
