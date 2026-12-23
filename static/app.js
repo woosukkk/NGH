@@ -32,7 +32,7 @@ function itemRow(item) {
   row.id = `item-${item.id}`;
   const head = el('summary');
   const text = el('div');
-  text.append(el('p', 'title', item.title), el('p', 'meta', item.category + (item.is_ad ? ', 광고 의심' : '')));
+  text.append(el('p', 'title', item.title), el('p', 'meta', [item.category, item.place, item.is_ad && '광고 의심'].filter(Boolean).join(', ')));
   head.append(text);
   const day = dayLabel(item.days_left);
   if (day) head.append(day);
@@ -48,7 +48,7 @@ function itemRow(item) {
 function renderItems() {
   const word = $('search').value.trim().toLowerCase();
   const shown = items.filter((i) => (category === '전체' || i.category === category)
-    && `${i.title} ${i.summary}`.toLowerCase().includes(word));
+    && [i.title, i.summary, i.place, ...i.keywords].join(' ').toLowerCase().includes(word));
   $('items').replaceChildren(...(shown.length ? shown.map(itemRow)
     : [el('p', 'note', items.length ? '찾는 자료가 없어요.' : '아직 저장한 자료가 없어요. 인스타에서 릴스를 서비스 계정에 공유해 보세요.')]));
 }

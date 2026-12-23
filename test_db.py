@@ -26,6 +26,11 @@ class AlertsTest(unittest.TestCase):
         self.add("새 것", "혜택")
         self.assertEqual([a["item_id"] for a in db.alerts(db.list_items())], [today, tomorrow, similar])
 
+    def test_place_and_keywords_are_kept(self):
+        db.add_item({"title": "카페", "summary": "", "category": "맛집", "place": "성수", "keywords": ["커피"]})
+        item = db.list_items()[0]
+        self.assertEqual((item["place"], item["keywords"]), ("성수", ["커피"]))
+
     def test_empty(self):
         self.assertEqual(db.alerts(db.list_items()), [])
 

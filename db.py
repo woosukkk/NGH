@@ -8,7 +8,7 @@ from datetime import date, datetime, timedelta, timezone
 KST = timezone(timedelta(hours=9))
 SCHEMA = """CREATE TABLE IF NOT EXISTS items (
     id INTEGER PRIMARY KEY, post_url TEXT, title TEXT NOT NULL, summary TEXT NOT NULL,
-    category TEXT NOT NULL, deadline TEXT, links TEXT NOT NULL, is_ad INTEGER NOT NULL,
+    category TEXT NOT NULL, deadline TEXT, place TEXT, keywords TEXT NOT NULL, links TEXT NOT NULL, is_ad INTEGER NOT NULL,
     created_at TEXT NOT NULL)"""
 
 
@@ -29,10 +29,11 @@ def add_item(item):
         date.fromisoformat(item["deadline"])  # AI가 만든 날짜라 형식이 틀리면 여기서 막는다
     with closing(connect()) as con, con:
         return con.execute(
-            "INSERT INTO items (post_url, title, summary, category, deadline, links, is_ad, created_at)"
-            " VALUES (?,?,?,?,?,?,?,?)",
+            "INSERT INTO items (post_url, title, summary, category, deadline, place, keywords, links, is_ad, created_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?)",
             (item.get("post_url"), item["title"], item["summary"], item["category"],
-             item.get("deadline") or None, json.dumps(item.get("links", []), ensure_ascii=False),
+             item.get("deadline") or None, item.get("place") or None,
+             json.dumps(item.get("keywords", []), ensure_ascii=False), json.dumps(item.get("links", []), ensure_ascii=False),
              bool(item.get("is_ad")), datetime.now(KST).isoformat()),
         ).lastrowid
 
@@ -42,7 +43,8 @@ def list_items():
     with closing(connect()) as con:
         rows = con.execute("SELECT * FROM items ORDER BY id DESC").fetchall()
     return [
-        {**dict(r), "links": json.loads(r["links"]), "is_ad": bool(r["is_ad"]),
+        {**dict(r), "links": json.loads(r["links"]), "keywords": json.loads(r["keywords"]),
+         "is_ad": bool(r["is_ad"]),
          "days_left": (date.fromisoformat(r["deadline"]) - today()).days if r["deadline"] else None}
         for r in rows
     ]
