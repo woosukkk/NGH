@@ -62,6 +62,12 @@ def add_item(item):
         ).lastrowid
 
 
+def delete_item(item_id):
+    """저장한 자료 하나를 삭제한다. 없으면 False를 돌려준다."""
+    with closing(connect()) as con, con:
+        return con.execute("DELETE FROM items WHERE id = ?", (item_id,)).rowcount > 0
+
+
 def list_items():
     """최근 저장한 것부터."""
     with closing(connect()) as con:

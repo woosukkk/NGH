@@ -1,6 +1,6 @@
 import mimetypes
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 import db
 
@@ -14,6 +14,13 @@ app = FastAPI()
 def get_items():
     items = db.list_items()
     return {"items": items, "alerts": db.alerts(items)}
+
+
+@app.delete("/api/items/{item_id}")
+def delete_item(item_id: int):
+    if not db.delete_item(item_id):
+        raise HTTPException(404, detail="이미 삭제되었거나 없는 자료예요.")
+    return get_items()
 
 
 app.frontend("/", directory="static")
