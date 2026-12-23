@@ -13,6 +13,8 @@ SAMPLES = [
      "summary": "여러 작업을 한 창에서 나눠 보는 터미널과 에이전트용 브라우저를 소개합니다."},
     {"title": "평일 저녁 샐러드바 추가 할인", "place": "성수", "keywords": ["맛집", "할인"], "category": "혜택", "deadline": after(-3), "is_ad": True,
      "summary": "평일 저녁에만 적용되고 테이블 전원이 주문해야 합니다."},
+    {"title": "성수 브런치 카페 두 곳", "place": "성수", "keywords": ["성수", "카페", "브런치"], "category": "맛집·카페",
+     "summary": "성수역 근처 브런치 카페 두 곳을 소개합니다. 주말 오전에는 대기가 길어 평일이나 이른 시간을 추천합니다."},
     {"title": "대학생 AI 도구 12개월 무료", "category": "혜택", "deadline": after(8), "links": ["https://example.com/student"],
      "summary": "재학생 인증과 결제수단 등록이 필요합니다. 기간이 끝나기 전에 해지하지 않으면 자동 결제됩니다."},
     {"title": "겨울방학 데이터 분석 공모전", "keywords": ["공모전", "데이터"], "category": "대외활동", "deadline": after(1), "links": ["https://example.com/contest"],
