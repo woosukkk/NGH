@@ -13,6 +13,15 @@
     <h1 id="now-title">지금 볼 것</h1>
     <div id="alerts"></div>
   </section>
+  <section aria-labelledby="ask-title">
+    <h2 id="ask-title">저장한 자료에게 물어보기</h2>
+    <form id="ask-form">
+      <input id="question" type="text" maxlength="300" required autocomplete="off"
+        placeholder="예: 이번 주말 성수 가는데 저장한 데 있어?" aria-label="저장한 자료에게 질문하기">
+      <button id="ask-button" type="submit">물어보기</button>
+    </form>
+    <div id="answer" aria-live="polite"></div>
+  </section>
   <section aria-labelledby="all-title">
     <h2 id="all-title" tabindex="-1">저장한 자료</h2>
     <p id="status" class="note" role="status"></p>

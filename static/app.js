@@ -142,5 +142,43 @@ async function load() {
   }
 }
 
+function renderAnswer(data) {
+  const box = $('answer');
+  box.replaceChildren(el('p', 'answer-text', data.answer));
+  for (const { item_id, reason } of data.picks) {
+    const item = items.find((i) => i.id === item_id);
+    if (!item) continue;
+    const button = el('button', 'pick');
+    button.append(el('strong', '', item.title), el('span', '', reason));
+    button.onclick = () => openItem(item_id);
+    box.append(button);
+  }
+}
+
+$('ask-form').onsubmit = async (event) => {
+  event.preventDefault();
+  const question = $('question').value.trim();
+  if (!question) return;
+  $('ask-button').disabled = true;
+  $('answer').replaceChildren(el('p', 'note', '저장한 자료에서 찾는 중이에요.'));
+  try {
+    const response = await fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question }),
+    });
+    if (!response.ok) {
+      const detail = (await response.json().catch(() => ({}))).detail;
+      throw new Error(typeof detail === 'string' ? detail : '답변을 만들지 못했어요. 잠시 뒤 다시 물어봐 주세요.');
+    }
+    renderAnswer(await response.json());
+  } catch (error) {
+    console.error(error);
+    $('answer').replaceChildren(el('p', 'note error', error instanceof TypeError ? '서버에 연결하지 못했어요. 서버가 켜져 있는지 확인해 주세요.' : error.message));
+  } finally {
+    $('ask-button').disabled = false;
+  }
+};
+
 $('search').oninput = renderItems;
 load();
